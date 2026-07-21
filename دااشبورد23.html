@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ایجنتیک | داشبورد عملیاتی شبکه فروش بیمه</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Vazirmatn Font -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    
+    <style>
+        * { 
+            font-family: 'Vazirmatn', sans-serif; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%); 
+            color: #1e293b; 
+            min-height: 100vh; 
+        }
+        
+        .glass { 
+            background: rgba(255,255,255,0.95); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid #e2e8f0; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+        }
+        
+        .gradient-text { 
+            background: linear-gradient(135deg, #d97706, #ea580c); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            background-clip: text; 
+        }
+        
+        .gradient-border { 
+            position: relative; 
+            background: linear-gradient(135deg, rgba(217,119,6,0.05), rgba(234,88,12,0.03)); 
+        }
+        
+        .gradient-border::before { 
+            content: ''; 
+            position: absolute; 
+            inset: 0; 
+            padding: 2px; 
+            background: linear-gradient(135deg, #d97706, #ea580c); 
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); 
+            -webkit-mask-composite: xor; 
+            mask-composite: exclude; 
+            border-radius: inherit; 
+            pointer-events: none; 
+        }
+        
+        .sidebar-item { 
+            transition: all 0.3s; 
+            cursor: pointer; 
+            color: #475569; 
+            font-weight: 500; 
+            border-right: 3px solid transparent; 
+        }
+        
+        .sidebar-item:hover { 
+            background: rgba(217,119,6,0.08); 
+            border-right-color: #d97706; 
+            color: #d97706; 
+            transform: translateX(-4px); 
+        }
+        
+        .sidebar-item.active { 
+            background: rgba(217,119,6,0.12); 
+            border-right-color: #d97706; 
+            color: #d97706; 
+            font-weight: 700; 
+        }
+        
+        .kpi-card { 
+            transition: all 0.4s; 
+            cursor: pointer; 
+        }
+        
+        .kpi-card:hover { 
+            transform: translateY(-6px); 
+            box-shadow: 0 20px 40px rgba(217,119,6,0.15); 
+        }
+        
+        .section { 
+            display: none; 
+            animation: fadeIn 0.5s ease-out; 
+        }
+        
+        .section.active { 
+            display: block; 
+        }
+        
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(15px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .progress-bar { 
+            background: linear-gradient(90deg, #d97706, #ea580c); 
+            height: 6px; 
+            border-radius: 3px; 
+            transition: width 1s ease; 
+        }
+        
+        .code-block { 
+            background: #1e293b; 
+            border-radius: 8px; 
+            padding: 14px; 
+            font-family: 'Courier New', monospace; 
+            font-size: 12px; 
+            color: #e2e8f0; 
+            direction: ltr; 
+            text-align: left; 
+            overflow-x: auto; 
+        }
+        
+        .code-keyword { color: #f87171; }
+        .code-number { color: #34d399; }
+        .code-comment { color: #94a3b8; }
+        
+        .badge { 
+            display: inline-flex; 
+            align-items: center; 
+            padding: 3px 10px; 
+            border-radius: 999px; 
+            font-size: 11px; 
+            font-weight: 700; 
+        }
+        
+        .badge-gold { 
+            background: rgba(217,119,6,0.1); 
+            color: #d97706; 
+            border: 1px solid rgba(217,119,6,0.3); 
+        }
+        
+        .badge-green { 
+            background: rgba(34,197,94,0.1); 
+            color: #16a34a; 
+            border: 1px solid rgba(34,197,94,0.3); 
+        }
+        
+        .badge-red { 
+            background: rgba(239,68,68,0.1); 
+            color: #dc2626; 
+            border: 1px solid rgba(239,68,68,0.3); 
+        }
+        
+        .badge-blue { 
+            background: rgba(59,130,246,0.1); 
+            color: #2563eb; 
+            border: 1px solid rgba(59,130,246,0.3); 
+        }
+        
+        .badge-purple { 
+            background: rgba(147,51,234,0.1); 
+            color: #9333ea; 
+            border: 1px solid rgba(147,51,234,0.3); 
+        }
+        
+        .mobile-menu-btn { 
+            display: none; 
+            position: fixed; 
+            top: 16px; 
+            right: 16px; 
+            z-index: 1001; 
+            background: #d97706; 
+            color: white; 
+            border: none; 
+            padding: 10px 12px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+        }
+        
+        .overlay { 
+            display: none; 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(0,0,0,0.4); 
+            z-index: 999; 
+        }
+        
+        .overlay.active { 
+            display: block; 
+        }
+        
+        @media (max-width: 1024px) {
+            .sidebar { 
+                position: fixed; 
+                right: -100%; 
+                top: 0; 
+                height: 100vh; 
+                z-index: 1000; 
+                transition: right 0.3s ease; 
+                width: 280px !important; 
+            }
+            .sidebar.open { 
+                right: 0; 
+            }
+            .mobile-menu-btn { 
+                display: block; 
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+            .grid-cols-6 { grid-template-columns: repeat(2, 1fr) !important; }
+            .grid-cols-3 { grid-template-columns: 1fr !important; }
+            .grid-cols-2 { grid-template-columns: 1fr !important; }
+        }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f1f5f9; color: #334155; font-weight: 700; }
+        th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+        tr:hover { background: #f8fafc; }
+        
+        .timeline-line { 
+            position: absolute; 
+            right: 20px; 
+            top: 0; 
+            bottom: 0; 
+            width: 3px; 
+            background: linear-gradient(to bottom, #d97706, #3b82f6, #10b981); 
+        }
+        
+        .timeline-dot { 
+            width: 14px; 
+            height: 14px; 
+            border-radius: 50%; 
+            position: absolute; 
+            right: 14px; 
+            top: 8px; 
+            box-shadow: 0 0 0 4px rgba(217,119,6,0.2); 
+        }
+        
+        .funnel-bar { transition: all 0.5s; }
+        .funnel-bar:hover { transform: scaleX(1.02); }
+    </style>
+</head>
+<body>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+<div class="overlay" onclick="toggleSidebar()"></div>
+
+<div class="flex min-h-screen">
+  
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar w-72 glass p-5 sticky top-0 h-screen overflow-y-auto">
+    <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-2xl font-black text-white">ا</div>
+      <div>
+        <div class="font-black text-lg gradient-text">ایجنتیک</div>
+        <div class="text-xs text-slate-500">نسخه ۱. | عملیاتی</div>
+      </div>
+    </div>
+    
+    <div class="text-xs text-slate-500 font-bold mb-3 px-3">بخش‌های اصلی</div>
+    <nav class="space-y-1">
+      <div class="sidebar-item active rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('overview', this)">
+        <span></span><span>نمای کلی</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('roadmap', this)">
+        <span>️</span><span>نقشه راه ۱۲ ماهه</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('structure', this)">
+        <span>🏢</span><span>ساختار سازمانی</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('compensation', this)">
+        <span>💰</span><span>مدل پورسانت</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('recruiting', this)">
+        <span>🎯</span><span>قیف جذب</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('kpi', this)">
+        <span>📈</span><span>KPIهای کلیدی</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('onboarding', this)">
+        <span>🚀</span><span>آنبوردینگ ۹ روزه</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('pipeline', this)">
+        <span>🔄</span><span>مراحل پایپ‌لاین</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('raci', this)">
+        <span>👥</span><span>ماتریس RACI</span>
+      </div>
+      <div class="sidebar-item rounded-lg px-3 py-2.5 text-sm flex items-center gap-3" onclick="showSection('maturity', this)">
+        <span>⭐</span><span>سطوح بلوغ</span>
+      </div>
+    </nav>
+    
+    <div class="mt-6 p-4 rounded-xl gradient-border">
+      <div class="text-xs text-amber-700 font-bold mb-2">استانداردهای جهانی</div>
+      <div class="flex gap-2">
+        <span class="badge badge-gold">MDRT</span>
+        <span class="badge badge-gold">LIMRA</span>
+      </div>
+      <div class="text-xs text-slate-600 mt-3 leading-5">تدوین شده بر اساس استانداردهای جهانی با بومی‌سازی برای بازار بیمه ایران</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 md:p-8">
+    
+    <header class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
+      <div>
+        <div class="text-xs text-slate-500 mb-1 font-medium">داشبورد عملیاتی</div>
+        <h1 class="text-2xl md:text-3xl font-black">کتابچه راهنمای شبکه فروش <span class="gradient-text">ایجنتیک</span></h1>
+        <p class="text-sm text-slate-600 mt-2">سیستم عامل اجرایی شبکه فروش بیمه | از طراحی تا واگذاری</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="glass rounded-xl px-4 py-3 text-center">
+          <div class="text-xs text-slate-500">وضعیت</div>
+          <div class="text-sm font-bold text-green-600 flex items-center gap-2 mt-1">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            عملیاتی
+          </div>
+        </div>
+        <div class="glass rounded-xl px-4 py-3 text-center">
+          <div class="text-xs text-slate-500">آخرین بروزرسانی</div>
+          <div class="text-sm font-bold mt-1">۱۴۰۳</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- OVERVIEW SECTION -->
+    <section id="overview" class="section active">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="kpi-card glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl">💼</div>
+            <span class="badge badge-green">+۱۲٪</span>
+          </div>
+          <div class="text-3xl font-black gradient-text">۱۲</div>
+          <div class="text-xs text-slate-600 mt-1">فاز عملیاتی</div>
+          <div class="w-full bg-slate-200 rounded-full h-1 mt-3"><div class="progress-bar" style="width: 100%"></div></div>
+        </div>
+        <div class="kpi-card glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl"></div>
+            <span class="badge badge-green">فعال</span>
+          </div>
+          <div class="text-3xl font-black text-blue-600">۵۱</div>
+          <div class="text-xs text-slate-600 mt-1">شاخص کلیدی</div>
+          <div class="w-full bg-slate-200 rounded-full h-1 mt-3"><div class="progress-bar" style="width: 85%"></div></div>
+        </div>
+        <div class="kpi-card glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center text-xl">📋</div>
+            <span class="badge badge-gold">تکمیل</span>
+          </div>
+          <div class="text-3xl font-black text-green-600">۱۰</div>
+          <div class="text-xs text-slate-600 mt-1">SOP اصلی</div>
+          <div class="w-full bg-slate-200 rounded-full h-1 mt-3"><div class="progress-bar" style="width: 100%"></div></div>
+        </div>
+        <div class="kpi-card glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-xl">🎯</div>
+            <span class="badge badge-blue">۱۲ ماه</span>
+          </div>
+          <div class="text-3xl font-black text-purple-600">۴</div>
+          <div class="text-xs text-slate-600 mt-1">فاز رشد</div>
+          <div class="w-full bg-slate-200 rounded-full h-1 mt-3"><div class="progress-bar" style="width: 75%"></div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+        <div class="glass rounded-2xl p-6 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <div class="font-bold text-lg">رشد شبکه در ۱۲ ماه</div>
+              <div class="text-xs text-slate-500 mt-1">تعداد نمایندگان فعال و تولید پریمیوم</div>
+            </div>
+            <span class="badge badge-gold">پیش‌بینی</span>
+          </div>
+          <canvas id="growthChart" height="100"></canvas>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <div class="font-bold text-lg mb-4">ترکیب محصولات</div>
+          <canvas id="productChart" height="200"></canvas>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-6">🏛️ شش رکن اصلی طراحی شبکه فروش</div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200">
+            <div class="text-3xl mb-2"></div>
+            <div class="text-xs font-bold text-amber-700 mb-1">۱. نماینده انفرادی</div>
+            <div class="text-[10px] text-slate-500">MDRT</div>
+          </div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200">
+            <div class="text-3xl mb-2">👑</div>
+            <div class="text-xs font-bold text-blue-700 mb-1">. بنیان‌گذار</div>
+            <div class="text-[10px] text-slate-500">AIAM/CIAM</div>
+          </div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200">
+            <div class="text-3xl mb-2">🔍</div>
+            <div class="text-xs font-bold text-green-700 mb-1">۳. موتور جذب</div>
+            <div class="text-[10px] text-slate-500">LIMRA</div>
+          </div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-purple-50 to-violet-50 border border-purple-200">
+            <div class="text-3xl mb-2">📈</div>
+            <div class="text-xs font-bold text-purple-700 mb-1">۴. توسعه موتور</div>
+            <div class="text-[10px] text-slate-500">Onboarding</div>
+          </div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-pink-50 to-rose-50 border border-pink-200">
+            <div class="text-3xl mb-2">💎</div>
+            <div class="text-xs font-bold text-pink-700 mb-1">۵. سودآوری</div>
+            <div class="text-[10px] text-slate-500">Profitability</div>
+          </div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-cyan-50 to-sky-50 border border-cyan-200">
+            <div class="text-3xl mb-2">🔄</div>
+            <div class="text-xs font-bold text-cyan-700 mb-1">. جانشین‌پروری</div>
+            <div class="text-[10px] text-slate-500">Bench</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-6">📐 ۱۴ مرحله طراحی سیستم (از صفر تا صد)</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۱</div><div><div class="text-sm font-bold">تعریف چشم‌انداز (Thesis)</div><div class="text-xs text-slate-500">بازار هدف، مدل توزیع، محصول محور</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۲</div><div><div class="text-sm font-bold">انتخاب مدل</div><div class="text-xs text-slate-500">انفرادی، تیمی، Agency Builder، هیبریدی</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۳</div><div><div class="text-sm font-bold">اقتصادسنجی</div><div class="text-xs text-slate-500">CAC، Payback، Retention Target</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۴</div><div><div class="text-sm font-bold">تعریف ICP</div><div class="text-xs text-slate-500">پروفایل نماینده ایده‌آل</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۵</div><div><div class="text-sm font-bold">طراحی قیف جذب</div><div class="text-xs text-slate-500">Sourcing تا Onboarding</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۶</div><div><div class="text-sm font-bold">طراحی Playbook</div><div class="text-xs text-slate-500">کشف نیاز، بستن، فروش مجدد</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۷</div><div><div class="text-sm font-bold">ریتم عملیاتی</div><div class="text-xs text-slate-500">Daily, Weekly, Monthly, QBR</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۸</div><div><div class="text-sm font-bold">طراحی CRM</div><div class="text-xs text-slate-500">Pipeline، Activity، Persistency</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۹</div><div><div class="text-sm font-bold">ایجاد مهارت</div><div class="text-xs text-slate-500">آموزش، Compliance، Coaching</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۱۰</div><div><div class="text-sm font-bold">ساختار مدیریتی</div><div class="text-xs text-slate-500">مدیر واحد، سرگروه، منطقه</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۱۱</div><div><div class="text-sm font-bold">بهره‌وری</div><div class="text-xs text-slate-500">بیمه‌نامه، کارمزد، تماس</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۱۲</div><div><div class="text-sm font-bold">سیستم‌سازی</div><div class="text-xs text-slate-500">از تک‌نماینده به رهبری سیستمی</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۱۳</div><div><div class="text-sm font-bold">نام‌گذاری و خروج از ریسک</div><div class="text-xs text-slate-500">از ۲ نفر به تیم‌های بزرگ</div></div></div>
+          <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black shrink-0">۱۴</div><div><div class="text-sm font-bold">ارتباطات واگذاری</div><div class="text-xs text-slate-500">P&L، ریسک و بازده</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP SECTION -->
+    <section id="roadmap" class="section">
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-2">🗺️ نقشه راه ۱۲ ماهه اجرای عملیاتی</div>
+        <p class="text-sm text-slate-500 mb-6">از فاز صفر تا واگذاری کامل به مدیران میانی</p>
+
+        <div class="relative pr-8">
+          <div class="timeline-line"></div>
+          
+          <div class="relative mb-8">
+            <div class="timeline-dot bg-amber-400"></div>
+            <div class="glass rounded-xl p-5 mr-8">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="badge badge-gold">فاز ۰</span>
+                <span class="text-sm font-bold">هفته ۱ تا ۴ | طراحی و آماده‌سازی</span>
+              </div>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+                <div class="flex items-center gap-2"><span class="text-amber-500">✓</span> مدل جذب و بازار هدف</div>
+                <div class="flex items-center gap-2"><span class="text-amber-500">✓</span> ساختار CRM</div>
+                <div class="flex items-center gap-2"><span class="text-amber-500">✓</span> برنامه ۹ روزه</div>
+                <div class="flex items-center gap-2"><span class="text-amber-500">✓</span> SOPهای اولیه</div>
+                <div class="flex items-center gap-2"><span class="text-amber-500">✓</span> مدل پورسانت</div>
+                <div class="flex items-center gap-2"><span class="text-amber-500">✓</span> KPI پایه</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative mb-8">
+            <div class="timeline-dot bg-blue-400"></div>
+            <div class="glass rounded-xl p-5 mr-8">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="badge badge-blue">فاز ۱</span>
+                <span class="text-sm font-bold">ماه ۲ تا ۳ | ساخت هسته و جذب اولیه</span>
+              </div>
+              <div class="grid grid-cols-3 gap-3 mb-3">
+                <div class="bg-blue-50 rounded-lg p-3 text-center">
+                  <div class="text-2xl font-black text-blue-600">۳۰۰</div>
+                  <div class="text-xs text-slate-500">مصاحبه</div>
+                </div>
+                <div class="bg-blue-50 rounded-lg p-3 text-center">
+                  <div class="text-2xl font-black text-blue-600">۶۰</div>
+                  <div class="text-xs text-slate-500">غربالگری</div>
+                </div>
+                <div class="bg-blue-50 rounded-lg p-3 text-center">
+                  <div class="text-2xl font-black text-blue-600">۱۰</div>
+                  <div class="text-xs text-slate-500">جذب نهایی</div>
+                </div>
+              </div>
+              <div class="text-xs text-slate-500">هدف: ساخت هسته ۵ تا ۱۰ نفره که بخشی از سیستم واحد هستند</div>
+            </div>
+          </div>
+
+          <div class="relative mb-8">
+            <div class="timeline-dot bg-green-400"></div>
+            <div class="glass rounded-xl p-5 mr-8">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="badge badge-green">فاز ۲</span>
+                <span class="text-sm font-bold">ماه ۴ تا ۶ | تثبیت فروش و اجرای ریتم</span>
+              </div>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+                <div class="flex items-center gap-2"><span class="text-green-500">●</span> Daily Huddle منظم</div>
+                <div class="flex items-center gap-2"><span class="text-green-500">●</span> CRM کامل</div>
+                <div class="flex items-center gap-2"><span class="text-green-500">●</span> Playbook نسخه ۲</div>
+                <div class="flex items-center gap-2"><span class="text-green-500">●</span> جلسات سرگروه</div>
+                <div class="flex items-center gap-2"><span class="text-green-500">●</span> Coaching 1:1</div>
+                <div class="flex items-center gap-2"><span class="text-green-500">●</span> داشبورد مدیر</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative mb-8">
+            <div class="timeline-dot bg-purple-400"></div>
+            <div class="glass rounded-xl p-5 mr-8">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="badge badge-purple">فاز ۳</span>
+                <span class="text-sm font-bold">ماه ۷ تا ۹ | ساخت لایه مدیریتی</span>
+              </div>
+              <div class="text-xs text-slate-600 space-y-2">
+                <div>• انتخاب سرگروه‌ها بر اساس عملکرد ۴ ماهه</div>
+                <div>• انضباط CRM بالای ۹۸٪</div>
+                <div>• توانایی کوچینگ و Joint Calls</div>
+                <div>• ۸۰٪ جلسات ۱:۱ توسط مدیران میانی</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <div class="timeline-dot bg-pink-400"></div>
+            <div class="glass rounded-xl p-5 mr-8">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="badge badge-red" style="background:rgba(236,72,153,0.1);color:#ec4899">فاز ۴</span>
+                <span class="text-sm font-bold">ماه ۱۰ تا ۱۲ | توسعه واحدها و واگذاری</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-pink-50 rounded-lg p-3">
+                  <div class="text-xs text-slate-500">وابستگی به بنیان‌گذار</div>
+                  <div class="text-xl font-black text-pink-600 mt-1">زیر ۱۵٪</div>
+                </div>
+                <div class="bg-pink-50 rounded-lg p-3">
+                  <div class="text-xs text-slate-500">واگذاری تصمیمات روزمره</div>
+                  <div class="text-xl font-black text-pink-600 mt-1">۱۰۰٪</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-4">نمودار واگذاری مرحله‌ای به بنیان‌گذار</div>
+        <canvas id="delegationChart" height="80"></canvas>
+      </div>
+    </section>
+
+    <!-- STRUCTURE SECTION -->
+    <section id="structure" class="section">
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-6">🏢 ساختار سازمانی شبکه فروش</div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="gradient-border rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div class="font-bold">نسخه ۱ | ۵ تا ۱ نفر</div>
+              <span class="badge badge-gold">مرحله اولیه</span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center gap-3 p-3 bg-amber-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">👑</div><div class="flex-1"><div class="text-sm font-bold">بنیان‌گذار / مدیر شبکه</div><div class="text-xs text-slate-500">۱ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-blue-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">🎯</div><div class="flex-1"><div class="text-sm font-bold">مدیر جذب و توسعه</div><div class="text-xs text-slate-500">۱ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">️</div><div class="flex-1"><div class="text-sm font-bold">مدیر عملیات و صدور</div><div class="text-xs text-slate-500">۱ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-purple-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">👥</div><div class="flex-1"><div class="text-sm font-bold">سرگروه فروش</div><div class="text-xs text-slate-500">۱ تا ۲ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-pink-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-pink-100 flex items-center justify-center">💼</div><div class="flex-1"><div class="text-sm font-bold">نماینده / پشتیبان فروش</div><div class="text-xs text-slate-500">۵ تا ۱۰ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-cyan-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-cyan-100 flex items-center justify-center">🛟</div><div class="flex-1"><div class="text-sm font-bold">پشتیبان خدمات پس از فروش</div><div class="text-xs text-slate-500">۱ نفر</div></div></div>
+            </div>
+          </div>
+
+          <div class="gradient-border rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div class="font-bold">نسخه ۲ | ۱۵ تا ۴۰ نفر</div>
+              <span class="badge badge-green">مقیاس‌پذیر</span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center gap-3 p-3 bg-amber-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">👑</div><div class="flex-1"><div class="text-sm font-bold">مدیر ارشد شبکه</div><div class="text-xs text-slate-500">۱ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-blue-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">️</div><div class="flex-1"><div class="text-sm font-bold">مدیر منطقه / واحد</div><div class="text-xs text-slate-500">۲ تا ۳ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">🎯</div><div class="flex-1"><div class="text-sm font-bold">مدیر جذب</div><div class="text-xs text-slate-500">۱ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-purple-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center"></div><div class="flex-1"><div class="text-sm font-bold">مدیر آموزش و عملکرد</div><div class="text-xs text-slate-500">۱ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-pink-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-pink-100 flex items-center justify-center">👥</div><div class="flex-1"><div class="text-sm font-bold">سرگروه</div><div class="text-xs text-slate-500">۳ تا ۶ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-cyan-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-cyan-100 flex items-center justify-center">💼</div><div class="flex-1"><div class="text-sm font-bold">نماینده</div><div class="text-xs text-slate-500">۱۵ تا ۳۰ نفر</div></div></div>
+              <div class="flex items-center gap-3 p-3 bg-orange-50 rounded-lg"><div class="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center">🛟</div><div class="flex-1"><div class="text-sm font-bold">پشتیبان / خدمات</div><div class="text-xs text-slate-500">۲ تا ۴ نفر</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-6">محدوده کنترل (Span of Control)</div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="text-center p-5 rounded-xl bg-gradient-to-br from-amber-50 to-transparent border border-amber-200">
+            <div class="text-4xl font-black gradient-text mb-2">۶-۸</div>
+            <div class="text-sm font-bold mb-1">نماینده</div>
+            <div class="text-xs text-slate-500">به ازای هر سرگروه</div>
+          </div>
+          <div class="text-center p-5 rounded-xl bg-gradient-to-br from-blue-50 to-transparent border border-blue-200">
+            <div class="text-4xl font-black text-blue-600 mb-2">۳-۵</div>
+            <div class="text-sm font-bold mb-1">سرگروه</div>
+            <div class="text-xs text-slate-500">به ازای هر مدیر واحد</div>
+          </div>
+          <div class="text-center p-5 rounded-xl bg-gradient-to-br from-green-50 to-transparent border border-green-200">
+            <div class="text-4xl font-black text-green-600 mb-2">۲۵</div>
+            <div class="text-sm font-bold mb-1">یادگیرنده فعال</div>
+            <div class="text-xs text-slate-500">به ازای هر مدیر آموزش</div>
+          </div>
+          <div class="text-center p-5 rounded-xl bg-gradient-to-br from-purple-50 to-transparent border border-purple-200">
+            <div class="text-4xl font-black text-purple-600 mb-2">۴۰۰-۸۰۰</div>
+            <div class="text-sm font-bold mb-1">بیمه‌نامه فعال</div>
+            <div class="text-xs text-slate-500">به ازای هر پشتیبان</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPENSATION SECTION -->
+    <section id="compensation" class="section">
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-2">💰 مدل پورسانت و جبران خدمات</div>
+        <p class="text-sm text-slate-500 mb-6">بلوپرینت ۵ شیت اکسل با فرمول‌های قابل کپی</p>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+          <div class="gradient-border rounded-xl p-4"><div class="text-xs text-slate-500 mb-1">Sheet 1</div><div class="font-bold text-sm">Inputs & Dashboard</div><div class="text-xs text-slate-500 mt-2">ورودی داده‌های ماهانه</div></div>
+          <div class="gradient-border rounded-xl p-4"><div class="text-xs text-slate-500 mb-1">Sheet 2</div><div class="font-bold text-sm">Base Commission</div><div class="text-xs text-slate-500 mt-2">کارمزد پایه بیمه مرکزی</div></div>
+          <div class="gradient-border rounded-xl p-4"><div class="text-xs text-slate-500 mb-1">Sheet 3</div><div class="font-bold text-sm">Accelerators</div><div class="text-xs text-slate-500 mt-2">شتاب‌دهنده و تورم</div></div>
+          <div class="gradient-border rounded-xl p-4"><div class="text-xs text-slate-500 mb-1">Sheet 4</div><div class="font-bold text-sm">Quality & Retention</div><div class="text-xs text-slate-500 mt-2">کیفیت و نگهداشت</div></div>
+          <div class="gradient-border rounded-xl p-4"><div class="text-xs text-slate-500 mb-1">Sheet 5</div><div class="font-bold text-sm">Final Payout</div><div class="text-xs text-slate-500 mt-2">خالص پرداختی</div></div>
+          <div class="gradient-border rounded-xl p-4"><div class="text-xs text-slate-500 mb-1">Bonus</div><div class="font-bold text-sm">What-If Analysis</div><div class="text-xs text-slate-500 mt-2">شبیه‌ساز درآمد</div></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-4">فرمول‌های محاسباتی اکسل</div>
+        
+        <div class="space-y-4">
+          <div>
+            <div class="flex items-center gap-2 mb-2"><span class="badge badge-gold">Sheet 2</span><span class="text-sm font-bold">کارمزد پایه</span></div>
+            <div class="code-block"><span class="code-comment">// کارمزد پایه عمر (۱۲٪)</span><br>= Inputs!B2 * <span class="code-number">0.12</span><br><br><span class="code-comment">// کارمزد پایه غیر عمر (۸٪)</span><br>= Inputs!C2 * <span class="code-number">0.08</span><br><br><span class="code-comment">// جمع کارمزد پایه</span><br>= SUM(A2:B2)</div>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2 mb-2"><span class="badge badge-green">Sheet 3</span><span class="text-sm font-bold">شتاب‌دهنده و تورم</span></div>
+            <div class="code-block"><span class="code-comment">// فوق‌العاده تورم (Activity-Based)</span><br>= IF(Inputs!G2 >= <span class="code-number">15</span>, <span class="code-number">5,000,000</span>, <span class="code-number">0</span>)<br><br><span class="code-comment">// ضریب شتاب‌دهنده</span><br>= IFS(Premium >= Target*<span class="code-number">1.2</span>, <span class="code-number">1.5</span>, Premium >= Target, <span class="code-number">1.2</span>, Premium >= Target*<span class="code-number">0.7</span>, <span class="code-number">1</span>, TRUE, <span class="code-number">0.8</span>)<br><br><span class="code-comment">// پاداش شتاب‌دهنده</span><br>= Base!C2 * (B2 - <span class="code-number">1</span>)</div>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2 mb-2"><span class="badge badge-blue">Sheet 4</span><span class="text-sm font-bold">کیفیت و نگهداشت</span></div>
+            <div class="code-block"><span class="code-comment">// ضریب کیفیت CRM</span><br>= IF(CRM >= <span class="code-number">0.95</span>, <span class="code-number">1</span>, IF(CRM >= <span class="code-number">0.8</span>, <span class="code-number">0.9</span>, <span class="code-number">0.7</span>))<br><br><span class="code-comment">// پاداش نگهداشت (Retention)</span><br>= IF(Persistency >= <span class="code-number">0.85</span>, Base * <span class="code-number">0.05</span>, <span class="code-number">0</span>)<br><br><span class="code-comment">// جریمه کیفیت</span><br>= -<span class="code-number">500,000</span></div>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2 mb-2"><span class="badge badge-red">Sheet 5</span><span class="text-sm font-bold">خالص پرداختی نهایی</span></div>
+            <div class="code-block"><span class="code-comment">// ناخالص کل</span><br>Gross = Base + Accelerators + Quality_Adjustments<br><br><span class="code-comment">// کسر مالیات (۱٪)</span><br>Tax = Gross * <span class="code-number">0.10</span><br><br><span class="code-comment">// خالص پرداختی</span><br>Net = Gross - Tax</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-4">نمونه محاسبه پورسانت ماهانه</div>
+        <canvas id="compChart" height="80"></canvas>
+      </div>
+    </section>
+
+    <!-- RECRUITING SECTION -->
+    <section id="recruiting" class="section">
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-2">🎯 قیف جذب نماینده</div>
+        <p class="text-sm text-slate-500 mb-6">استانداردهای LIMRA برای جذب استعداد برتر</p>
+
+        <div class="space-y-3">
+          <div class="funnel-bar flex items-center gap-4"><div class="w-32 text-sm font-bold">Lead جذب</div><div class="flex-1 bg-gradient-to-l from-amber-200 to-amber-50 rounded-lg p-3 flex items-center justify-between"><span class="text-sm">۲۵۰ متقاضی</span><span class="badge badge-gold">۱۰٪</span></div></div>
+          <div class="funnel-bar flex items-center gap-4"><div class="w-32 text-sm font-bold">Pre-Screen</div><div class="flex-1 bg-gradient-to-l from-amber-200 to-amber-50 rounded-lg p-3 flex items-center justify-between"><span class="text-sm">۵۰ نفر</span><span class="badge badge-gold">۲۰٪</span></div></div>
+          <div class="funnel-bar flex items-center gap-4"><div class="w-32 text-sm font-bold">مصاحبه</div><div class="flex-1 bg-gradient-to-l from-blue-200 to-blue-50 rounded-lg p-3 flex items-center justify-between"><span class="text-sm">۵ نفر</span><span class="badge badge-blue">۵۰٪</span></div></div>
+          <div class="funnel-bar flex items-center gap-4"><div class="w-32 text-sm font-bold">Role-Play</div><div class="flex-1 bg-gradient-to-l from-green-200 to-green-50 rounded-lg p-3 flex items-center justify-between"><span class="text-sm">۱۵ نفر</span><span class="badge badge-green">۶۰٪</span></div></div>
+          <div class="funnel-bar flex items-center gap-4"><div class="w-32 text-sm font-bold">Offer</div><div class="flex-1 bg-gradient-to-l from-purple-200 to-purple-50 rounded-lg p-3 flex items-center justify-between"><span class="text-sm">۱۰ نفر</span><span class="badge badge-purple">۷۰٪</span></div></div>
+          <div class="funnel-bar flex items-center gap-4"><div class="w-32 text-sm font-bold">شروع به کار</div><div class="flex-1 bg-gradient-to-l from-pink-200 to-pink-50 rounded-lg p-3 flex items-center justify-between"><span class="text-sm"> نفر</span><span class="badge badge-red" style="background:rgba(236,72,153,0.1);color:#ec4899">۸۰٪</span></div></div>
+          <div class="funnel-bar flex items-center gap-4"><div class="w-32 text-sm font-bold">نگهداشت ۹۰ روزه</div><div class="flex-1 bg-gradient-to-l from-cyan-200 to-cyan-50 rounded-lg p-3 flex items-center justify-between"><span class="text-sm">۵ تا ۶ نفر</span><span class="badge badge-blue">۶۵-۷۵٪</span></div></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-4">Scorecard پیش‌مصاحبه تلفنی (Pre-Screen)</div>
+        <div class="overflow-x-auto">
+          <table>
+            <thead><tr><th>ردیف</th><th>سوال کلیدی</th><th class="text-center">وزن</th><th>معیار سنجش</th></tr></thead>
+            <tbody>
+              <tr><td class="text-amber-600 font-bold">۱</td><td>انگیزه ورود به صنعت بیمه؟</td><td class="text-center">۵</td><td class="text-xs text-slate-500">Motivation</td></tr>
+              <tr><td class="text-amber-600 font-bold">۲</td><td>آخرین مواجهه با "نه" و نحوه مدیریت؟</td><td class="text-center">۵</td><td class="text-xs text-slate-500">Resilience</td></tr>
+              <tr><td class="text-amber-600 font-bold">۳</td><td>راحتی با درآمد متغیر پورسانت‌محور؟</td><td class="text-center">۵</td><td class="text-xs text-slate-500">Risk Tolerance</td></tr>
+              <tr><td class="text-amber-600 font-bold">۴</td><td>ساعات روزانه برای Prospecting؟</td><td class="text-center">۵</td><td class="text-xs text-slate-500">Discipline</td></tr>
+              <tr><td class="text-amber-600 font-bold">۵</td><td>سابقه فروش / شبکه‌سازی؟</td><td class="text-center">۵</td><td class="text-xs text-slate-500">Fit</td></tr>
+              <tr><td class="text-amber-600 font-bold">۶</td><td>انتظار واقع‌بینانه از ۳ ماه اول؟</td><td class="text-center">۵</td><td class="text-xs text-slate-500">Reality</td></tr>
+            </tbody>
+            <tfoot class="bg-amber-50"><tr><td colspan="2" class="font-bold">مجموع امتیاز</td><td class="text-center font-black gradient-text text-lg">۳۰</td><td class="text-xs"><div class="text-green-600">۲۶-۳۰: ورود قطعی</div><div class="text-amber-600">۲۰-۲۵: مشروط</div><div class="text-red-600">زیر ۰: رد</div></td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI SECTION -->
+    <section id="kpi" class="section">
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-2">📈 KPIهای کلیدی شبکه فروش</div>
+        <p class="text-sm text-slate-500 mb-6">۱۲ شاخص اصلی برای سنجش سلامت شبکه</p>
+
+        <div class="overflow-x-auto">
+          <table>
+            <thead><tr><th>حوزه</th><th>KPI اصلی</th><th>فرمول</th><th class="text-center">هدف</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge badge-gold">جذب</span></td><td class="font-bold">CAC per active rep</td><td class="text-xs text-slate-500">کل هزینه جذب / نمایندگان فعال ۹۰ روزه</td><td class="text-center text-green-600">Payback < 9 ماه</td></tr>
+              <tr><td><span class="badge badge-blue">درآمد</span></td><td class="font-bold">Premium per rep</td><td class="text-xs text-slate-500">پریمیوم صادره / تعداد فعال</td><td class="text-center text-green-600">↑ ماهانه</td></tr>
+              <tr><td><span class="badge badge-green">سرعت</span></td><td class="font-bold">Time to first policy</td><td class="text-xs text-slate-500">میانگین روز تا اولین صدور</td><td class="text-center text-green-600">< 45 روز</td></tr>
+              <tr><td><span class="badge badge-gold">کیفیت</span></td><td class="font-bold">Quote-to-issue</td><td class="text-xs text-slate-500">صدور / پیشنهاد</td><td class="text-center text-green-600">> 40%</td></tr>
+              <tr><td><span class="badge badge-blue">نگهداشت</span></td><td class="font-bold">Persistency / Renewal</td><td class="text-xs text-slate-500">تمدیدها / سررسیدها</td><td class="text-center text-green-600">> 85%</td></tr>
+              <tr><td><span class="badge badge-green">پایداری</span></td><td class="font-bold">Rep retention</td><td class="text-xs text-slate-500">فعال پایان دوره / ابتدای دوره</td><td class="text-center text-green-600">> 75%</td></tr>
+              <tr><td><span class="badge badge-gold">پایپ‌لاین</span></td><td class="font-bold">Lead-to-meeting</td><td class="text-xs text-slate-500">نرخ تبدیل مراحل</td><td class="text-center text-green-600">> 30%</td></tr>
+              <tr><td><span class="badge badge-blue">توسعه</span></td><td class="font-bold">Internal promotion rate</td><td class="text-xs text-slate-500">ارتقاءهای داخلی / کل جذب‌ها</td><td class="text-center text-green-600">> 20%</td></tr>
+              <tr><td><span class="badge badge-green">سودآوری</span></td><td class="font-bold">Contribution margin</td><td class="text-xs text-slate-500">کارمزد خالص - هزینه مستقیم</td><td class="text-center text-green-600">مثبت</td></tr>
+              <tr><td><span class="badge badge-gold">انطباق</span></td><td class="font-bold">CRM compliance</td><td class="text-xs text-slate-500">فیلدهای کامل / کل فیلدها</td><td class="text-center text-green-600">> 95%</td></tr>
+              <tr><td><span class="badge badge-blue">رضایت</span></td><td class="font-bold">NPS / Complaint rate</td><td class="text-xs text-slate-500">شاخص رضایت و شکایات</td><td class="text-center text-green-600">NPS > 50</td></tr>
+              <tr><td><span class="badge badge-green">Cross-sell</span></td><td class="font-bold">Policies per customer</td><td class="text-xs text-slate-500">بیمه‌نامه / مشتری فعال</td><td class="text-center text-green-600">> 1.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="glass rounded-2xl p-6">
+          <div class="font-bold mb-4">توزیع KPIها بر اساس حوزه</div>
+          <canvas id="kpiRadar" height="200"></canvas>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <div class="font-bold mb-4">روند ۶ ماهه شاخص‌های کلیدی</div>
+          <canvas id="kpiTrend" height="200"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONBOARDING SECTION -->
+    <section id="onboarding" class="section">
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-2"> آنبوردینگ ۹۰ روزه</div>
+        <p class="text-sm text-slate-500 mb-6">مسیر تبدیل فرد خام به نماینده تثبیت‌شده</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="gradient-border rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="text-4xl font-black gradient-text">۳۰</div>
+              <span class="badge badge-gold">روز</span>
+            </div>
+            <div class="text-sm font-bold mb-3">فاز یادگیری</div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">تماس جدید</span><span class="font-bold">۰</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">جلسه مؤثر</span><span class="font-bold">۱۲</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">پیشنهاد رسمی</span><span class="font-bold">۶</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">صدور بیمه</span><span class="font-bold">۲</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">دقت CRM</span><span class="font-bold text-green-600">۹۵٪</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">قبولی آزمون</span><span class="font-bold text-green-600">۸۰٪</span></div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-200 text-xs text-amber-700"> دروازه تصمیم: ادامه / تمدید مشروط / قطع</div>
+          </div>
+
+          <div class="gradient-border rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="text-4xl font-black text-blue-600">۶۰</div>
+              <span class="badge badge-blue">روز</span>
+            </div>
+            <div class="text-sm font-bold mb-3">فاز اولین پیروزی</div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">تماس جدید</span><span class="font-bold">۱۶۰</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">جلسه مؤثر</span><span class="font-bold">۲۴</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">پیشنهاد رسمی</span><span class="font-bold">۱۵</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">صدور بیمه</span><span class="font-bold">۶</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">درخواست ارجاع</span><span class="font-bold">۲</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">دقت CRM</span><span class="font-bold text-green-600">۵٪</span></div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-200 text-xs text-blue-700">🎯 دروازه: توانایی Closing</div>
+          </div>
+
+          <div class="gradient-border rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="text-4xl font-black text-green-600">۹۰</div>
+              <span class="badge badge-green">روز</span>
+            </div>
+            <div class="text-sm font-bold mb-3">فاز استقلال</div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">تماس جدید</span><span class="font-bold">۲۴۰</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">جلسه مؤثر</span><span class="font-bold">۳۶</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">پیشنهاد رسمی</span><span class="font-bold">۲۴</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">صدور بیمه</span><span class="font-bold">۱۰</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">ارجاع فعال</span><span class="font-bold">۳</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Quote-to-Issue</span><span class="font-bold text-green-600">> ۲۵٪</span></div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-200 text-xs text-green-700">🎯 دروازه: تثبیت در نقش / ارتقاء</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-4">Scorecard ارزیابی ۹۰ روزه</div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-amber-50 to-transparent border border-amber-200"><div class="text-2xl font-black gradient-text mb-1">۲۰٪</div><div class="text-xs font-bold">فعالیت</div></div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-blue-50 to-transparent border border-blue-200"><div class="text-2xl font-black text-blue-600 mb-1">۲۵٪</div><div class="text-xs font-bold">فروش</div></div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-green-50 to-transparent border border-green-200"><div class="text-2xl font-black text-green-600 mb-1">۱۵٪</div><div class="text-xs font-bold">پیگیری</div></div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-purple-50 to-transparent border border-purple-200"><div class="text-2xl font-black text-purple-600 mb-1">۱۵٪</div><div class="text-xs font-bold">CRM</div></div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-pink-50 to-transparent border border-pink-200"><div class="text-2xl font-black text-pink-600 mb-1">۱٪</div><div class="text-xs font-bold">یادگیری</div></div>
+          <div class="text-center p-4 rounded-xl bg-gradient-to-br from-cyan-50 to-transparent border border-cyan-200"><div class="text-2xl font-black text-cyan-600 mb-1">۱۵٪</div><div class="text-xs font-bold">رفتار حرفه‌ای</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE SECTION -->
+    <section id="pipeline" class="section">
+      <div class="glass rounded-2xl p-6 mb-6">
+        <div class="font-bold text-lg mb-2">🔄 مراحل پایپ‌لاین فروش</div>
+        <p class="text-sm text-slate-500 mb-6">۱۳ مرحله استاندارد از لید تا Cross-sell</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500 mb-1">Stage 1</div><div class="font-bold text-sm mb-2">New Lead</div><div class="text-xs text-slate-500">لید جدید وارد سیستم</div></div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500 mb-1">Stage 2</div><div class="font-bold text-sm mb-2">Contact Attempted</div><div class="text-xs text-slate-500">تلاش برای تماس</div></div>
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200"><div class="text-xs text-blue-600 mb-1">Stage 3</div><div class="font-bold text-sm mb-2 text-blue-700">Contact Made</div><div class="text-xs text-slate-500">تماس برقرار شد</div></div>
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200"><div class="text-xs text-blue-600 mb-1">Stage 4</div><div class="font-bold text-sm mb-2 text-blue-700">Need Discovery</div><div class="text-xs text-slate-500">کشف نیاز انجام شد</div></div>
+          <div class="p-4 rounded-xl bg-green-50 border border-green-200"><div class="text-xs text-green-600 mb-1">Stage 5</div><div class="font-bold text-sm mb-2 text-green-700">Discovery Done</div><div class="text-xs text-slate-500">تحلیل نیاز کامل شد</div></div>
+          <div class="p-4 rounded-xl bg-green-50 border border-green-200"><div class="text-xs text-green-600 mb-1">Stage 6</div><div class="font-bold text-sm mb-2 text-green-700">Proposal Prepared</div><div class="text-xs text-slate-500">پیشنهاد آماده شد</div></div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xs text-amber-600 mb-1">Stage 7</div><div class="font-bold text-sm mb-2 text-amber-700">Proposal Presented</div><div class="text-xs text-slate-500">ارائه به مشتری</div></div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xs text-amber-600 mb-1">Stage 8</div><div class="font-bold text-sm mb-2 text-amber-700">Objection / Follow-up</div><div class="text-xs text-slate-500">مدیریت اعتراض</div></div>
+          <div class="p-4 rounded-xl bg-green-100 border border-green-300"><div class="text-xs text-green-700 mb-1">Stage 9 ✓</div><div class="font-bold text-sm mb-2 text-green-700">Won - Issued</div><div class="text-xs text-slate-500">صدور موفق</div></div>
+          <div class="p-4 rounded-xl bg-red-50 border border-red-200"><div class="text-xs text-red-600 mb-1">Stage 10 ✗</div><div class="font-bold text-sm mb-2 text-red-700">Lost</div><div class="text-xs text-slate-500">از دست رفته</div></div>
+          <div class="p-4 rounded-xl bg-purple-50 border border-purple-200"><div class="text-xs text-purple-600 mb-1">Stage 11</div><div class="font-bold text-sm mb-2 text-purple-700">Renewal Due</div><div class="text-xs text-slate-500">سررسید تمدید</div></div>
+          <div class="p-4 rounded-xl bg-pink-50 border border-pink-200"><div class="text-xs text-pink-600 mb-1">Stage 12</div><div class="font-bold text-sm mb-2 text-pink-700">Referral / Cross-sell</div><div class="text-xs text-slate-500">ارجاع و فروش متقاطع</div></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-4">SLAهای پیشنهادی</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-gradient-to-br from-amber-50 to-transparent border border-amber-200">
+            <div class="text-xs text-slate-500 mb-2">تماس اول لید جدید</div>
+            <div class="text-3xl font-black gradient-text mb-1">< 15</div>
+            <div class="text-xs text-slate-500">دقیقه در ساعات کاری</div>
+          </div>
+          <div class="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-transparent border border-blue-200">
+            <div class="text-xs text-slate-500 mb-2">پیگیری طرف دوم</div>
+            <div class="text-3xl font-black text-blue-600 mb-1">24</div>
+            <div class="text-xs text-slate-500">ساعت</div>
+          </div>
+          <div class="p-4 rounded-xl bg-gradient-to-br from-green-50 to-transparent border border-green-200">
+            <div class="text-xs text-slate-500 mb-2">صدور پیشنهاد</div>
+            <div class="text-3xl font-black text-green-600 mb-1">24-48</div>
+            <div class="text-xs text-slate-500">ساعت پس از کشف نیاز</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RACI SECTION -->
+    <section id="raci" class="section">
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-2">👥 ماتریس تخصیص وظایف (RACI)</div>
+        <p class="text-sm text-slate-500 mb-6">R=مسئول اجرا | A=مسئول نهایی | C=مشورت | I=اطلاع‌رسانی</p>
+
+        <div class="overflow-x-auto">
+          <table>
+            <thead><tr><th>فرآیند</th><th class="text-center">فروشنده</th><th class="text-center">سرگروه</th><th class="text-center">مدیر جذب</th><th class="text-center">مدیر شبکه</th></tr></thead>
+            <tbody>
+              <tr><td class="font-bold">هدف‌گذاری جذب</td><td class="text-center"><span class="badge badge-blue">R</span></td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center"><span class="badge badge-green">A</span></td><td class="text-center"><span class="badge badge-gold">C</span></td></tr>
+              <tr><td class="font-bold">تماس و ملاقات</td><td class="text-center"><span class="badge badge-blue">R</span></td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center">-</td><td class="text-center">-</td></tr>
+              <tr><td class="font-bold">نیازسنجی</td><td class="text-center"><span class="badge badge-blue">R</span></td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center">-</td><td class="text-center">-</td></tr>
+              <tr><td class="font-bold">طراحی پیشنهاد</td><td class="text-center"><span class="badge badge-blue">R</span></td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center">-</td></tr>
+              <tr><td class="font-bold">تایید تخفیفات</td><td class="text-center">-</td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center"><span class="badge badge-green">A</span></td></tr>
+              <tr><td class="font-bold">صدور</td><td class="text-center"><span class="badge badge-blue">R</span></td><td class="text-center"><span class="badge badge-green">R/A</span></td><td class="text-center">-</td><td class="text-center">-</td></tr>
+              <tr><td class="font-bold">پیگیری شکایت</td><td class="text-center"><span class="badge badge-blue">R</span></td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center"><span class="badge badge-green">A</span></td><td class="text-center"><span class="badge badge-gold">C</span></td></tr>
+              <tr><td class="font-bold">استفاده از داده</td><td class="text-center"><span class="badge badge-blue">R</span></td><td class="text-center"><span class="badge badge-gold">C</span></td><td class="text-center"><span class="badge badge-green">A</span></td><td class="text-center">-</td></tr>
+              <tr><td class="font-bold">ارتقاء</td><td class="text-center"><span class="badge badge-blue">R</span></td><td class="text-center"><span class="badge badge-green">A</span></td><td class="text-center">-</td><td class="text-center">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATURITY SECTION -->
+    <section id="maturity" class="section">
+      <div class="glass rounded-2xl p-6">
+        <div class="font-bold text-lg mb-2">⭐ شاخص‌های بلوغ شبکه فروش</div>
+        <p class="text-sm text-slate-500 mb-6">۵ سطح بلوغ از نوپا تا قابل واگذاری</p>
+
+        <div class="space-y-4">
+          <div class="gradient-border rounded-xl p-5">
+            <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-red-100 to-red-50 flex items-center justify-center text-3xl font-black text-red-500">۱</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2"><div class="font-bold">سطح : نوپا</div><span class="badge badge-red">شروع</span></div>
+                <div class="text-xs text-slate-500">وابستگی به بنیان‌گذار، ضعف CRM، جذب ضعیف</div>
+              </div>
+              <div class="w-32"><div class="text-xs text-slate-500 mb-1">پیشرفت</div><div class="w-full bg-slate-200 rounded-full h-2"><div class="progress-bar" style="width: 20%; background: linear-gradient(90deg, #ef4444, #f97316)"></div></div></div>
+            </div>
+          </div>
+
+          <div class="gradient-border rounded-xl p-5">
+            <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-orange-100 to-orange-50 flex items-center justify-center text-3xl font-black text-orange-500">۲</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2"><div class="font-bold">سطح ۲: در حال ساخت</div><span class="badge badge-gold">توسعه</span></div>
+                <div class="text-xs text-slate-500">Playbook اولیه، ریتم هفتگی، آنبوردینگ در حال ساخت</div>
+              </div>
+              <div class="w-32"><div class="text-xs text-slate-500 mb-1">پیشرفت</div><div class="w-full bg-slate-200 rounded-full h-2"><div class="progress-bar" style="width: 40%; background: linear-gradient(90deg, #f97316, #f59e0b)"></div></div></div>
+            </div>
+          </div>
+
+          <div class="gradient-border rounded-xl p-5">
+            <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-amber-100 to-amber-50 flex items-center justify-center text-3xl font-black text-amber-600">۳</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2"><div class="font-bold">سطح ۳: تثبیت‌شده</div><span class="badge badge-gold">پایدار</span></div>
+                <div class="text-xs text-slate-500">KPIهای موثر، Onboarding قابل تکرار، سرگروه‌های فعال</div>
+              </div>
+              <div class="w-32"><div class="text-xs text-slate-500 mb-1">پیشرفت</div><div class="w-full bg-slate-200 rounded-full h-2"><div class="progress-bar" style="width: 60%"></div></div></div>
+            </div>
+          </div>
+
+          <div class="gradient-border rounded-xl p-5">
+            <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-green-100 to-green-50 flex items-center justify-center text-3xl font-black text-green-600"></div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2"><div class="font-bold">سطح ۴: مقیاس‌پذیر</div><span class="badge badge-green">رشد</span></div>
+                <div class="text-xs text-slate-500">سودآوری، نگهداشت بالا، کنترل ریسک، موتور جذب قوی</div>
+              </div>
+              <div class="w-32"><div class="text-xs text-slate-500 mb-1">پیشرفت</div><div class="w-full bg-slate-200 rounded-full h-2"><div class="progress-bar" style="width: 80%; background: linear-gradient(90deg, #22c55e, #10b981)"></div></div></div>
+            </div>
+          </div>
+
+          <div class="gradient-border rounded-xl p-5">
+            <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-cyan-100 to-cyan-50 flex items-center justify-center text-3xl font-black text-cyan-600">۵</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2"><div class="font-bold">سطح ۵: قابل واگذاری</div><span class="badge badge-blue">بلوغ کامل</span></div>
+                <div class="text-xs text-slate-500">مستقل از بنیان‌گذار، داشبوردهای زنده، وابستگی کم</div>
+              </div>
+              <div class="w-32"><div class="text-xs text-slate-500 mb-1">پیشرفت</div><div class="w-full bg-slate-200 rounded-full h-2"><div class="progress-bar" style="width: 100%; background: linear-gradient(90deg, #06b6d4, #3b82f6)"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-8 pt-6 border-t border-slate-200 text-center text-xs text-slate-500">
+      <div class="flex items-center justify-center gap-2 mb-2">
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span>ایجنتیک | کتابچه راهنمای عملیاتی شبکه فروش بیمه</span>
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+      </div>
+      <div>تدوین شده بر اساس استانداردهای MDRT و LIMRA | بومی‌سازی شده برای بازار بیمه ایران</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.querySelector('.overlay').classList.toggle('active');
+  }
+
+  function showSection(id, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    if (window.innerWidth <= 1024) toggleSidebar();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  Chart.defaults.color = '#475569';
+  Chart.defaults.font.family = 'Vazirmatn';
+  Chart.defaults.font.size = 11;
+  Chart.defaults.font.weight = '500';
+
+  new Chart(document.getElementById('growthChart'), {
+    type: 'line',
+    data: {
+      labels: ['ماه ۱','ماه ۲','ماه ۳','ماه ۴','ماه ','ماه ۶','ماه ۷','ماه ۸','ماه ۹','ماه ۱۰','ماه ۱','ماه ۱۲'],
+      datasets: [
+        { label: 'تعداد نمایندگان', data: [2,5,10,15,20,25,30,35,40,45,50,55], borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.1)', tension: 0.4, fill: true, yAxisID: 'y', borderWidth: 3 },
+        { label: 'پریمیوم (میلیون تومان)', data: [10,30,80,150,250,400,550,700,900,1100,1350,1600], borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', tension: 0.4, fill: true, yAxisID: 'y1', borderWidth: 3 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { position: 'right', grid: { color: 'rgba(148,163,184,0.1)' } }, y1: { position: 'left', grid: { display: false } }, x: { grid: { color: 'rgba(148,163,184,0.1)' } } } }
+  });
+
+  new Chart(document.getElementById('productChart'), {
+    type: 'doughnut',
+    data: { labels: ['بیمه عمر','درمان','مسئولیت','اموال','حوادث'], datasets: [{ data: [35,28,15,14,8], backgroundColor: ['#d97706','#2563eb','#16a34a','#9333ea','#ec4899'], borderWidth: 0 }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10 } } }, cutout: '65%' }
+  });
+
+  new Chart(document.getElementById('delegationChart'), {
+    type: 'bar',
+    data: { labels: ['ماه ۱-۳','ماه ۴-۶','ماه ۷-۹','ماه ۱۰-۱۲','بعد از ۱۲ ماه'], datasets: [
+      { label: 'مشارکت بنیان‌گذار در فروش (%)', data: [100,40,15,5,0], backgroundColor: '#d97706' },
+      { label: 'تصمیمات روزمره وابسته به بنیان‌گذار (%)', data: [95,60,30,15,5], backgroundColor: '#2563eb' }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.1)' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('compChart'), {
+    type: 'bar',
+    data: { labels: ['حقوق پایه','پورسانت صدور','شتاب‌دهنده','پاداش نگهداشت','پاداش CRM','جریمه کیفیت','مالیات'], datasets: [{ label: 'مبلغ (میلیون تومان)', data: [15,7.5,4.5,2.5,2,-0.5,-3.1], backgroundColor: ctx => ctx.raw >= 0 ? '#22c55e' : '#ef4444' }] },
+    options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(148,163,184,0.1)' } }, y: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('kpiRadar'), {
+    type: 'radar',
+    data: { labels: ['جذب','درآمد','سرعت','کیفیت','نگهداشت','پایداری','سودآوری','انطباق'], datasets: [
+      { label: 'عملکرد فعلی', data: [75,80,65,85,70,78,72,90], borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.2)', pointBackgroundColor: '#d97706' },
+      { label: 'هدف استاندارد', data: [85,90,80,90,85,85,85,95], borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', pointBackgroundColor: '#2563eb' }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { r: { angleLines: { color: 'rgba(148,163,184,0.2)' }, grid: { color: 'rgba(148,163,184,0.2)' }, pointLabels: { color: '#475569' }, ticks: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('kpiTrend'), {
+    type: 'line',
+    data: { labels: ['ماه ۱','ماه ','ماه ۳','ماه ۴','ماه ۵','ماه ۶'], datasets: [
+      { label: 'Quote-to-Issue', data: [15,22,28,35,40,45], borderColor: '#d97706', tension: 0.4 },
+      { label: 'CRM Compliance', data: [60,72,80,88,92,95], borderColor: '#22c55e', tension: 0.4 },
+      { label: 'Retention', data: [50,60,68,75,80,85], borderColor: '#2563eb', tension: 0.4 }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.1)' } }, x: { grid: { color: 'rgba(148,163,184,0.1)' } } } }
+  });
+</script>
+
+</body>
+</html>
