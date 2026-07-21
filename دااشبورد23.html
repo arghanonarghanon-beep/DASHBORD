@@ -381,11 +381,11 @@
             </div>
             <span class="badge badge-gold">پیش‌بینی</span>
           </div>
-          <canvas id="growthChart" height="100"></canvas>
+          <div class="relative h-72"><canvas id="growthChart"></canvas></div>
         </div>
         <div class="glass rounded-2xl p-6">
           <div class="font-bold text-lg mb-4">ترکیب محصولات</div>
-          <canvas id="productChart" height="200"></canvas>
+          <div class="relative h-64"><canvas id="productChart"></canvas></div>
         </div>
       </div>
 
@@ -556,7 +556,7 @@
 
       <div class="glass rounded-2xl p-6">
         <div class="font-bold text-lg mb-4">نمودار واگذاری مرحله‌ای به بنیان‌گذار</div>
-        <canvas id="delegationChart" height="80"></canvas>
+        <div class="relative h-72"><canvas id="delegationChart"></canvas></div>
       </div>
     </section>
 
@@ -670,7 +670,7 @@
 
       <div class="glass rounded-2xl p-6">
         <div class="font-bold text-lg mb-4">نمونه محاسبه پورسانت ماهانه</div>
-        <canvas id="compChart" height="80"></canvas>
+        <div class="relative h-72"><canvas id="compChart"></canvas></div>
       </div>
     </section>
 
@@ -740,11 +740,11 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="glass rounded-2xl p-6">
           <div class="font-bold mb-4">توزیع KPIها بر اساس حوزه</div>
-          <canvas id="kpiRadar" height="200"></canvas>
+          <div class="relative h-72"><canvas id="kpiRadar"></canvas></div>
         </div>
         <div class="glass rounded-2xl p-6">
           <div class="font-bold mb-4">روند ۶ ماهه شاخص‌های کلیدی</div>
-          <canvas id="kpiTrend" height="200"></canvas>
+          <div class="relative h-72"><canvas id="kpiTrend"></canvas></div>
         </div>
       </div>
     </section>
@@ -983,61 +983,333 @@
     window.scrollTo({top: 0, behavior: 'smooth'});
   }
 
+  // Chart.js Performance Optimization
   Chart.defaults.color = '#475569';
   Chart.defaults.font.family = 'Vazirmatn';
   Chart.defaults.font.size = 11;
   Chart.defaults.font.weight = '500';
+  
+  // Common chart options for performance
+  const commonChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: {
+      duration: 800,
+      easing: 'easeOutQuart'
+    },
+    plugins: {
+      legend: {
+        display: true,
+        position: 'bottom',
+        labels: {
+          usePointStyle: true,
+          pointStyle: 'circle',
+          padding: 12,
+          font: {
+            size: 11,
+            weight: '500'
+          }
+        }
+      },
+      tooltip: {
+        enabled: true,
+        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+        titleFont: { size: 13, weight: '700' },
+        bodyFont: { size: 12 },
+        padding: 12,
+        cornerRadius: 8,
+        displayColors: true,
+        usePointStyle: true
+      }
+    }
+  };
 
+  // Growth Chart - Dual Axis Line
   new Chart(document.getElementById('growthChart'), {
     type: 'line',
     data: {
-      labels: ['ماه ۱','ماه ۲','ماه ۳','ماه ۴','ماه ','ماه ۶','ماه ۷','ماه ۸','ماه ۹','ماه ۱۰','ماه ۱','ماه ۱۲'],
+      labels: ['ماه ۱','ماه ۲','ماه ۳','ماه ۴','ماه ۵','ماه ۶','ماه ۷','ماه ۸','ماه ۹','ماه ۱۰','ماه ۱۱','ماه ۱۲'],
       datasets: [
-        { label: 'تعداد نمایندگان', data: [2,5,10,15,20,25,30,35,40,45,50,55], borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.1)', tension: 0.4, fill: true, yAxisID: 'y', borderWidth: 3 },
-        { label: 'پریمیوم (میلیون تومان)', data: [10,30,80,150,250,400,550,700,900,1100,1350,1600], borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', tension: 0.4, fill: true, yAxisID: 'y1', borderWidth: 3 }
+        { 
+          label: 'تعداد نمایندگان', 
+          data: [2,5,10,15,20,25,30,35,40,45,50,55], 
+          borderColor: '#d97706', 
+          backgroundColor: 'rgba(217,119,6,0.1)', 
+          tension: 0.4, 
+          fill: true, 
+          yAxisID: 'y', 
+          borderWidth: 3,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#d97706',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        },
+        { 
+          label: 'پریمیوم (میلیون تومان)', 
+          data: [10,30,80,150,250,400,550,700,900,1100,1350,1600], 
+          borderColor: '#2563eb', 
+          backgroundColor: 'rgba(37,99,235,0.1)', 
+          tension: 0.4, 
+          fill: true, 
+          yAxisID: 'y1', 
+          borderWidth: 3,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#2563eb',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        }
       ]
     },
-    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { position: 'right', grid: { color: 'rgba(148,163,184,0.1)' } }, y1: { position: 'left', grid: { display: false } }, x: { grid: { color: 'rgba(148,163,184,0.1)' } } } }
+    options: {
+      ...commonChartOptions,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      scales: { 
+        y: { 
+          position: 'right', 
+          grid: { color: 'rgba(148,163,184,0.1)' },
+          ticks: { color: '#d97706', font: { weight: '600' } }
+        }, 
+        y1: { 
+          position: 'left', 
+          grid: { display: false },
+          ticks: { color: '#2563eb', font: { weight: '600' } }
+        }, 
+        x: { 
+          grid: { color: 'rgba(148,163,184,0.1)' },
+          ticks: { font: { weight: '500' } }
+        } 
+      }
+    }
   });
 
+  // Product Mix - Doughnut Chart
   new Chart(document.getElementById('productChart'), {
     type: 'doughnut',
-    data: { labels: ['بیمه عمر','درمان','مسئولیت','اموال','حوادث'], datasets: [{ data: [35,28,15,14,8], backgroundColor: ['#d97706','#2563eb','#16a34a','#9333ea','#ec4899'], borderWidth: 0 }] },
-    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10 } } }, cutout: '65%' }
+    data: { 
+      labels: ['بیمه عمر','درمان','مسئولیت','اموال','حوادث'], 
+      datasets: [{ 
+        data: [35,28,15,14,8], 
+        backgroundColor: ['#d97706','#2563eb','#16a34a','#9333ea','#ec4899'], 
+        borderWidth: 2,
+        borderColor: '#fff',
+        hoverOffset: 8
+      }] 
+    },
+    options: { 
+      ...commonChartOptions,
+      cutout: '65%',
+      circumference: 360,
+      rotation: 0,
+      plugins: {
+        ...commonChartOptions.plugins,
+        legend: { 
+          position: 'bottom', 
+          labels: { 
+            boxWidth: 14, 
+            padding: 12,
+            font: { size: 11, weight: '500' }
+          } 
+        }
+      }
+    }
   });
 
+  // Delegation Chart - Grouped Bar
   new Chart(document.getElementById('delegationChart'), {
     type: 'bar',
-    data: { labels: ['ماه ۱-۳','ماه ۴-۶','ماه ۷-۹','ماه ۱۰-۱۲','بعد از ۱۲ ماه'], datasets: [
-      { label: 'مشارکت بنیان‌گذار در فروش (%)', data: [100,40,15,5,0], backgroundColor: '#d97706' },
-      { label: 'تصمیمات روزمره وابسته به بنیان‌گذار (%)', data: [95,60,30,15,5], backgroundColor: '#2563eb' }
-    ] },
-    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.1)' } }, x: { grid: { display: false } } } }
+    data: { 
+      labels: ['ماه ۱-۳','ماه ۴-۶','ماه ۷-۹','ماه ۱۰-۱۲','بعد از ۱۲ ماه'], 
+      datasets: [
+        { 
+          label: 'مشارکت بنیان‌گذار در فروش (%)', 
+          data: [100,40,15,5,0], 
+          backgroundColor: '#d97706',
+          borderRadius: 6,
+          borderSkipped: false,
+          barThickness: 20
+        },
+        { 
+          label: 'تصمیمات روزمره وابسته به بنیان‌گذار (%)', 
+          data: [95,60,30,15,5], 
+          backgroundColor: '#2563eb',
+          borderRadius: 6,
+          borderSkipped: false,
+          barThickness: 20
+        }
+      ] 
+    },
+    options: { 
+      ...commonChartOptions,
+      scales: { 
+        y: { 
+          beginAtZero: true, 
+          max: 100, 
+          grid: { color: 'rgba(148,163,184,0.1)' },
+          ticks: { callback: value => value + '%', font: { weight: '500' } }
+        }, 
+        x: { 
+          grid: { display: false },
+          ticks: { font: { weight: '500' } }
+        } 
+      }
+    }
   });
 
+  // Compensation Chart - Horizontal Bar
   new Chart(document.getElementById('compChart'), {
     type: 'bar',
-    data: { labels: ['حقوق پایه','پورسانت صدور','شتاب‌دهنده','پاداش نگهداشت','پاداش CRM','جریمه کیفیت','مالیات'], datasets: [{ label: 'مبلغ (میلیون تومان)', data: [15,7.5,4.5,2.5,2,-0.5,-3.1], backgroundColor: ctx => ctx.raw >= 0 ? '#22c55e' : '#ef4444' }] },
-    options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(148,163,184,0.1)' } }, y: { grid: { display: false } } } }
+    data: { 
+      labels: ['حقوق پایه','پورسانت صدور','شتاب‌دهنده','پاداش نگهداشت','پاداش CRM','جریمه کیفیت','مالیات'], 
+      datasets: [{ 
+        label: 'مبلغ (میلیون تومان)', 
+        data: [15,7.5,4.5,2.5,2,-0.5,-3.1], 
+        backgroundColor: ctx => ctx.raw >= 0 ? '#22c55e' : '#ef4444',
+        borderRadius: 6,
+        borderSkipped: false,
+        barThickness: 18
+      }] 
+    },
+    options: { 
+      ...commonChartOptions,
+      indexAxis: 'y',
+      plugins: {
+        ...commonChartOptions.plugins,
+        legend: { display: false }
+      },
+      scales: { 
+        x: { 
+          grid: { color: 'rgba(148,163,184,0.1)' },
+          ticks: { callback: value => value + 'M', font: { weight: '500' } }
+        }, 
+        y: { 
+          grid: { display: false },
+          ticks: { font: { weight: '600' } }
+        } 
+      }
+    }
   });
 
+  // KPI Radar Chart
   new Chart(document.getElementById('kpiRadar'), {
     type: 'radar',
-    data: { labels: ['جذب','درآمد','سرعت','کیفیت','نگهداشت','پایداری','سودآوری','انطباق'], datasets: [
-      { label: 'عملکرد فعلی', data: [75,80,65,85,70,78,72,90], borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.2)', pointBackgroundColor: '#d97706' },
-      { label: 'هدف استاندارد', data: [85,90,80,90,85,85,85,95], borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', pointBackgroundColor: '#2563eb' }
-    ] },
-    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { r: { angleLines: { color: 'rgba(148,163,184,0.2)' }, grid: { color: 'rgba(148,163,184,0.2)' }, pointLabels: { color: '#475569' }, ticks: { display: false } } } }
+    data: { 
+      labels: ['جذب','درآمد','سرعت','کیفیت','نگهداشت','پایداری','سودآوری','انطباق'], 
+      datasets: [
+        { 
+          label: 'عملکرد فعلی', 
+          data: [75,80,65,85,70,78,72,90], 
+          borderColor: '#d97706', 
+          backgroundColor: 'rgba(217,119,6,0.2)', 
+          pointBackgroundColor: '#d97706',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          borderWidth: 2
+        },
+        { 
+          label: 'هدف استاندارد', 
+          data: [85,90,80,90,85,85,85,95], 
+          borderColor: '#2563eb', 
+          backgroundColor: 'rgba(37,99,235,0.1)', 
+          pointBackgroundColor: '#2563eb',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          borderWidth: 2
+        }
+      ] 
+    },
+    options: { 
+      ...commonChartOptions,
+      scales: { 
+        r: { 
+          angleLines: { color: 'rgba(148,163,184,0.2)' }, 
+          grid: { color: 'rgba(148,163,184,0.2)' }, 
+          pointLabels: { 
+            color: '#475569', 
+            font: { size: 11, weight: '600' }
+          }, 
+          ticks: { 
+            display: false,
+            backdropColor: 'transparent'
+          },
+          suggestedMin: 0,
+          suggestedMax: 100
+        } 
+      }
+    }
   });
 
+  // KPI Trend Chart - Multi-line
   new Chart(document.getElementById('kpiTrend'), {
     type: 'line',
-    data: { labels: ['ماه ۱','ماه ','ماه ۳','ماه ۴','ماه ۵','ماه ۶'], datasets: [
-      { label: 'Quote-to-Issue', data: [15,22,28,35,40,45], borderColor: '#d97706', tension: 0.4 },
-      { label: 'CRM Compliance', data: [60,72,80,88,92,95], borderColor: '#22c55e', tension: 0.4 },
-      { label: 'Retention', data: [50,60,68,75,80,85], borderColor: '#2563eb', tension: 0.4 }
-    ] },
-    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.1)' } }, x: { grid: { color: 'rgba(148,163,184,0.1)' } } } }
+    data: { 
+      labels: ['ماه ۱','ماه ۲','ماه ۳','ماه ۴','ماه ۵','ماه ۶'], 
+      datasets: [
+        { 
+          label: 'Quote-to-Issue', 
+          data: [15,22,28,35,40,45], 
+          borderColor: '#d97706', 
+          tension: 0.4,
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#d97706',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        },
+        { 
+          label: 'CRM Compliance', 
+          data: [60,72,80,88,92,95], 
+          borderColor: '#22c55e', 
+          tension: 0.4,
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#22c55e',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        },
+        { 
+          label: 'Retention', 
+          data: [50,60,68,75,80,85], 
+          borderColor: '#2563eb', 
+          tension: 0.4,
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#2563eb',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        }
+      ] 
+    },
+    options: { 
+      ...commonChartOptions,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      scales: { 
+        y: { 
+          beginAtZero: true, 
+          max: 100, 
+          grid: { color: 'rgba(148,163,184,0.1)' },
+          ticks: { callback: value => value + '%', font: { weight: '500' } }
+        }, 
+        x: { 
+          grid: { color: 'rgba(148,163,184,0.1)' },
+          ticks: { font: { weight: '500' } }
+        } 
+      }
+    }
   });
 </script>
 
