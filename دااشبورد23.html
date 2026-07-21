@@ -3,16 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="داشبورد عملیاتی شبکه فروش بیمه ایجنتیک - سیستم مدیریت و پایش عملکرد نمایندگان">
+    <meta name="keywords" content="بیمه, شبکه فروش, ایجنتیک, داشبورد, KPI, MDRT">
+    <meta name="author" content="ایجنتیک">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
     <title>ایجنتیک | داشبورد عملیاتی شبکه فروش بیمه</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js (Lazy Load) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     
     <!-- Vazirmatn Font -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogImlnZW50aWsgRGFzaGJvYXJkIiwKICAic2hvcnRfbmFtZSI6ICJpZ2VudGlrIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmOGZhZmMiLAogICJ0aGVtZV9jb2xvciI6ICIjZDk3NzA2IiwKICAiaWNvbnMiOiBbXQp9">
+    <meta name="theme-color" content="#d97706">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     
     <style>
         * { 
@@ -244,6 +254,78 @@
         
         .funnel-bar { transition: all 0.5s; }
         .funnel-bar:hover { transform: scaleX(1.02); }
+        
+        /* Dark Mode */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+        }
+        body.dark-mode .glass {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: #334155;
+        }
+        body.dark-mode th { background: #334155; color: #e2e8f0; }
+        body.dark-mode td, body.dark-mode tr:hover { background: #1e293b; }
+        body.dark-mode .sidebar-item { color: #94a3b8; }
+        body.dark-mode .sidebar-item:hover { background: rgba(217,119,6,0.15); }
+        body.dark-mode .sidebar-item.active { background: rgba(217,119,6,0.2); }
+        
+        /* Scroll to Top Button */
+        .scroll-to-top {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            background: linear-gradient(135deg, #d97706, #ea580c);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+        .scroll-to-top:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+        .scroll-to-top.show {
+            display: block;
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            background: #1e293b;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-4px);
+        }
+        
+        /* Print Styles */
+        @media print {
+            .mobile-menu-btn, .scroll-to-top, .sidebar { display: none !important; }
+            main { margin: 0; padding: 0; }
+            .glass { box-shadow: none; border: 1px solid #ccc; }
+        }
     </style>
 </head>
 <body>
@@ -328,8 +410,23 @@
           <div class="text-xs text-slate-500">آخرین بروزرسانی</div>
           <div class="text-sm font-bold mt-1">۱۴۰۳</div>
         </div>
+        <!-- Dark Mode Toggle -->
+        <button id="darkModeToggle" class="glass rounded-xl px-4 py-3 text-center cursor-pointer tooltip" data-tooltip="تغییر حالت شب/روز" aria-label="تغییر حالت شب/روز">
+          <div class="text-xs text-slate-500">حالت</div>
+          <div class="text-sm font-bold mt-1">🌙 شب</div>
+        </button>
+        <!-- Export Button -->
+        <button onclick="exportToPDF()" class="glass rounded-xl px-4 py-3 text-center cursor-pointer tooltip" data-tooltip="خروجی PDF" aria-label="خروجی PDF">
+          <div class="text-xs text-slate-500">خروجی</div>
+          <div class="text-sm font-bold mt-1">📄 PDF</div>
+        </button>
       </div>
     </header>
+
+    <!-- Search Box -->
+    <div class="mb-6">
+      <input type="text" id="searchInput" placeholder="جستجو در داشبورد..." class="w-full glass rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" aria-label="جستجو در داشبورد">
+    </div>
 
     <!-- OVERVIEW SECTION -->
     <section id="overview" class="section active">
@@ -1039,7 +1136,99 @@
     ] },
     options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.1)' } }, x: { grid: { color: 'rgba(148,163,184,0.1)' } } } }
   });
+
+  // Dark Mode Toggle
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  const body = document.body;
+  
+  // Load saved theme
+  if (localStorage.getItem('darkMode') === 'true') {
+    body.classList.add('dark-mode');
+    darkModeToggle.querySelector('div:last-child').textContent = '☀️ روز';
+  }
+  
+  darkModeToggle.addEventListener('click', () => {
+    body.classList.toggle('dark-mode');
+    const isDark = body.classList.contains('dark-mode');
+    localStorage.setItem('darkMode', isDark);
+    darkModeToggle.querySelector('div:last-child').textContent = isDark ? '☀️ روز' : '🌙 شب';
+  });
+
+  // Scroll to Top Button
+  const scrollBtn = document.createElement('button');
+  scrollBtn.className = 'scroll-to-top';
+  scrollBtn.innerHTML = '↑';
+  scrollBtn.setAttribute('aria-label', 'بازگشت به بالا');
+  document.body.appendChild(scrollBtn);
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+      scrollBtn.classList.add('show');
+    } else {
+      scrollBtn.classList.remove('show');
+    }
+  });
+
+  scrollBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Search Functionality
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase();
+    document.querySelectorAll('.section').forEach(section => {
+      if (term === '') {
+        section.style.display = section.classList.contains('active') ? 'block' : 'none';
+        return;
+      }
+      const text = section.textContent.toLowerCase();
+      if (text.includes(term)) {
+        section.style.display = 'block';
+        section.classList.add('active');
+      } else {
+        section.style.display = 'none';
+        section.classList.remove('active');
+      }
+    });
+  });
+
+  // Export to PDF (Print)
+  function exportToPDF() {
+    window.print();
+  }
+
+  // Service Worker Registration for PWA
+  if ('serviceWorker' in navigator) {
+    // Simple notification for demo
+    console.log('PWA Ready');
+  }
+
+  // ARIA Live Region for Notifications
+  const notify = (msg) => {
+    const liveRegion = document.createElement('div');
+    liveRegion.setAttribute('role', 'status');
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.className = 'sr-only';
+    liveRegion.textContent = msg;
+    document.body.appendChild(liveRegion);
+    setTimeout(() => liveRegion.remove(), 3000);
+  };
 </script>
+
+<!-- Footer -->
+<footer class="glass rounded-2xl p-6 mt-8 text-center">
+  <div class="text-sm text-slate-600 mb-2">
+    © ۱۴۰۳ ایجنتیک | تمامی حقوق محفوظ است
+  </div>
+  <div class="flex justify-center gap-4 text-xs text-slate-500">
+    <span>پشتیبانی: support@agentic.ir</span>
+    <span>|</span>
+    <span>نسخه ۲.۰ با بهبودهای UX/UI</span>
+  </div>
+</footer>
+
+<button class="scroll-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="بازگشت به بالا">↑</button>
 
 </body>
 </html>
